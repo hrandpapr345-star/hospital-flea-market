@@ -7,10 +7,10 @@ html, body, #root {
 }
 
 body {
-  background-color: #F1F5F4;
+  background-color: #F2F8F6;
   -webkit-font-smoothing: antialiased;
 }
 
 * {
-  font-family: 'Noto Sans Thai', system-ui, sans-serif;
+  font-family: 'Prompt', system-ui, sans-serif;
 }

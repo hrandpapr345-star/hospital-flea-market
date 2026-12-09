@@ -65,7 +65,7 @@ export default function AdminVendors() {
         ) : filtered.length === 0 ? (
           <EmptyState message="ไม่พบร้านค้าที่ตรงกับคำค้นหา" />
         ) : (
-          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-[14px] overflow-hidden">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-slate-50">

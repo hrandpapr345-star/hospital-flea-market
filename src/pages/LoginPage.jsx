@@ -106,11 +106,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center p-8 bg-surface">
-      <div className="w-full max-w-[400px] bg-white rounded-[20px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 flex flex-col gap-7">
+      <div className="w-full max-w-[400px] bg-white rounded-[14px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 flex flex-col gap-7">
         <div className="flex flex-col items-center gap-3.5 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-teal-700 flex items-center justify-center">
+          <div className="w-14 h-14 rounded-[14px] bg-teal-700 flex items-center justify-center">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M11 4H13V11H20V13H13V20H11V13H4V11H11V4Z" fill="#F1F5F4" />
+              <path d="M11 4H13V11H20V13H13V20H11V13H4V11H11V4Z" fill="#F2F8F6" />
             </svg>
           </div>
           <div>

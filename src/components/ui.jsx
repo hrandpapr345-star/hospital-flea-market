@@ -2,7 +2,7 @@ import React from 'react';
 
 export function Card({ children, className = '' }) {
   return (
-    <div className={`bg-white border border-slate-200 rounded-2xl ${className}`}>
+    <div className={`bg-white border border-slate-200 rounded-[14px] ${className}`}>
       {children}
     </div>
   );

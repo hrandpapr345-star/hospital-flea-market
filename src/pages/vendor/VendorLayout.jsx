@@ -11,7 +11,7 @@ export default function VendorLayout() {
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-[9px] bg-teal-700 flex items-center justify-center">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M11 4H13V11H20V13H13V20H11V13H4V11H11V4Z" fill="#F1F5F4" />
+              <path d="M11 4H13V11H20V13H13V20H11V13H4V11H11V4Z" fill="#F2F8F6" />
             </svg>
           </div>
           <div className="text-[14.5px] font-bold text-ink">พอร์ทัลร้านค้า</div>

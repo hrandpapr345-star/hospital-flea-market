@@ -53,7 +53,7 @@ export default function ApplyPage() {
   if (done) {
     return (
       <div className="min-h-screen w-full flex items-center justify-center p-8 bg-surface">
-        <div className="w-full max-w-[420px] bg-white rounded-[20px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 text-center flex flex-col gap-4 items-center">
+        <div className="w-full max-w-[420px] bg-white rounded-[14px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 text-center flex flex-col gap-4 items-center">
           <div className="w-14 h-14 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-2xl">✓</div>
           <h1 className="m-0 text-lg font-bold text-ink">ส่งใบสมัครเรียบร้อยแล้ว</h1>
           <p className="m-0 text-sm text-slate-500 leading-relaxed">
@@ -71,7 +71,7 @@ export default function ApplyPage() {
     <div className="min-h-screen w-full flex items-center justify-center p-8 bg-surface">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[520px] bg-white rounded-[20px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 flex flex-col gap-5"
+        className="w-full max-w-[520px] bg-white rounded-[14px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 flex flex-col gap-5"
       >
         <div>
           <h1 className="m-0 text-xl font-bold text-ink">สมัครร้านค้าใหม่</h1>

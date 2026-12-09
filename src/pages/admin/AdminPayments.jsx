@@ -70,7 +70,7 @@ export default function AdminPayments() {
         ) : items.length === 0 ? (
           <EmptyState message="ไม่มีสลิปที่รอตรวจในขณะนี้" />
         ) : (
-          <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div className="bg-white border border-slate-200 rounded-[14px] overflow-hidden">
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-slate-50">
