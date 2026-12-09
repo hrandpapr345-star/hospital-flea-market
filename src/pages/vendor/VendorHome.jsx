@@ -1,0 +1,201 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
+import { Card, Badge, Button, ErrorBanner, Spinner } from '../../components/ui.jsx';
+import { VendorApi, EventApi, RequestApi, PaymentApi, AllocationApi } from '../../api/client.js';
+
+const STATUS_TONE = { Active: 'success', Inactive: 'neutral', Suspended: 'danger' };
+const PAYMENT_TONE = { Paid: 'success', Pending: 'warning', SlipSubmitted: 'warning', Overdue: 'danger' };
+
+export default function VendorHome() {
+  const { user } = useAuth();
+  const [vendor, setVendor] = useState(null);
+  const [openEvent, setOpenEvent] = useState(null);
+  const [myAllocation, setMyAllocation] = useState(null);
+  const [myPayment, setMyPayment] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const v = await VendorApi.getById(user.vendorId);
+      setVendor(v.vendor);
+
+      const eventsRes = await EventApi.list(true);
+      const current = eventsRes.items?.[0] || null;
+      setOpenEvent(current);
+
+      if (current) {
+        const [allocRes, payRes] = await Promise.all([
+          AllocationApi.listForEvent(current.EventID),
+          PaymentApi.list({ vendorId: user.vendorId, eventId: current.EventID }),
+        ]);
+        const mine = (allocRes.items || []).find((a) => a.VendorID === user.vendorId && a.Status !== 'Forfeited');
+        setMyAllocation(mine || null);
+        setMyPayment((payRes.items || [])[0] || null);
+      }
+    } catch (err) {
+      setError(err.message || 'โหลดข้อมูลไม่สำเร็จ');
+    } finally {
+      setLoading(false);
+    }
+  }, [user.vendorId]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function handleRequestJoin() {
+    if (!openEvent) return;
+    const lots = window.prompt('ต้องการกี่ล็อค? (ค่าเริ่มต้น 1)', '1');
+    if (lots === null) return;
+    setBusy(true);
+    setError('');
+    try {
+      await RequestApi.submit(openEvent.EventID, vendor.CategoryGroup, Number(lots) || 1, '');
+      window.alert('ส่งคำขอเข้าร่วมงานเรียบร้อยแล้ว รอการพิจารณาจากฝ่ายทรัพยากรบุคคล');
+    } catch (err) {
+      setError(err.message || 'ส่งคำขอไม่สำเร็จ');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleUploadSlip(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !myPayment) return;
+    setBusy(true);
+    setError('');
+    try {
+      const fileData = await fileToBase64(file);
+      await PaymentApi.uploadSlip(myPayment.PaymentID, fileData, file.name, file.type);
+      window.alert('อัปโหลดสลิปเรียบร้อยแล้ว รอการตรวจสอบ');
+      load();
+    } catch (err) {
+      setError(err.message || 'อัปโหลดสลิปไม่สำเร็จ');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center py-16">
+        <Spinner />
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <h1 className="m-0 text-[19px] font-extrabold text-ink">
+        สวัสดี คุณ{vendor?.FullName || ''} 👋
+      </h1>
+
+      <ErrorBanner message={error} />
+
+      <div className="grid grid-cols-2 gap-4">
+        <Card className="p-5 flex flex-col gap-3">
+          <div className="text-[13px] font-bold text-slate-500">สถานะร้านค้า</div>
+          <div className="flex items-center gap-2">
+            <Badge tone={STATUS_TONE[vendor?.VendorStatus] || 'neutral'}>{vendor?.VendorStatus}</Badge>
+          </div>
+          <div className="text-xs text-slate-400">
+            รหัสร้านค้า: {vendor?.VendorID} &middot; หมวด{vendor?.CategoryGroup}
+          </div>
+        </Card>
+
+        <Card className="p-5 flex flex-col gap-3">
+          <div className="text-[13px] font-bold text-slate-500">ล็อคที่ได้รับงวดนี้</div>
+          <div className="text-[22px] font-extrabold text-ink">
+            {myAllocation ? myAllocation.StallNumberID : '-'}
+          </div>
+          <div className="text-xs text-slate-400">
+            {openEvent ? `งวด ${openEvent.Month}/${openEvent.Year}` : 'ยังไม่มีงวดเปิดอยู่'}
+          </div>
+        </Card>
+      </div>
+
+      {myPayment && (
+        <Card className="p-5 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <div className="text-[14.5px] font-bold text-ink">
+              สถานะการชำระเงิน &middot; งวด {openEvent?.Month}/{openEvent?.Year}
+            </div>
+            <Badge tone={PAYMENT_TONE[myPayment.Status] || 'neutral'}>{myPayment.Status}</Badge>
+          </div>
+          <div className="flex items-center justify-between px-4 py-3.5 bg-slate-50 rounded-[10px]">
+            <div>
+              <div className="text-[13.5px] font-semibold text-ink">
+                ค่าเช่าล็อค {myAllocation?.StallNumberID || ''}
+              </div>
+              <div className="text-xs text-slate-400 mt-0.5">
+                ครบกำหนดชำระ{' '}
+                {myPayment.DueDate ? new Date(myPayment.DueDate).toLocaleDateString('th-TH') : '-'}
+              </div>
+            </div>
+            <div className="text-lg font-extrabold text-ink">
+              ฿{Number(myPayment.AmountDue).toLocaleString()}
+            </div>
+          </div>
+          {(myPayment.Status === 'Pending' || myPayment.Status === 'Overdue') && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,application/pdf"
+                className="hidden"
+                onChange={handleUploadSlip}
+              />
+              <Button
+                variant="outline"
+                className="self-start"
+                disabled={busy}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {busy ? <Spinner /> : 'อัปโหลดสลิปโอนเงิน'}
+              </Button>
+            </>
+          )}
+        </Card>
+      )}
+
+      {openEvent && !myAllocation && (
+        <Card className="p-5 flex items-center justify-between">
+          <div>
+            <div className="text-[14.5px] font-bold text-ink">
+              งวด {openEvent.Month}/{openEvent.Year}
+            </div>
+            <div className="text-xs text-slate-400 mt-0.5">
+              เปิดรับคำขอถึงวันที่{' '}
+              {openEvent.RequestCloseDate
+                ? new Date(openEvent.RequestCloseDate).toLocaleDateString('th-TH')
+                : '-'}
+            </div>
+          </div>
+          <Button onClick={handleRequestJoin} disabled={busy}>
+            {busy ? <Spinner /> : 'ขอเข้าร่วมงาน'}
+          </Button>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result;
+      // ตัดส่วน "data:xxx;base64," ออก เหลือแค่ตัว base64 ล้วน
+      const base64 = typeof result === 'string' ? result.split(',')[1] : '';
+      resolve(base64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
