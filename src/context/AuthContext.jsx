@@ -31,14 +31,22 @@ export function AuthProvider({ children }) {
       .finally(() => setChecking(false));
   }, []);
 
-  const requestOtp = useCallback((phone) => AuthApi.requestOtp(phone), []);
+  const requestOtp = useCallback((email) => AuthApi.requestOtp(email), []);
 
-  const verifyOtp = useCallback(async (phone, otp) => {
-    const res = await AuthApi.verifyOtp(phone, otp);
-    storeSession(res.sessionToken, res.user);
+  // รับ {token, user} ที่ได้จาก backend แล้วเก็บ session + ตั้งเป็นผู้ใช้ปัจจุบัน
+  // ใช้ร่วมกันทั้งตอน login ปกติ (verifyOtp) และตอนผูกอีเมลครั้งแรกสำเร็จ (BindEmailPage)
+  const applySession = useCallback((res) => {
+    // หมายเหตุ: ช่อง token ที่ backend ส่งกลับมาชื่อ "token" (ไม่ใช่ "sessionToken")
+    // เดิมโค้ดจุดนี้อ้างผิดชื่อช่อง ทำให้ session ไม่เคยถูกบันทึกจริง ส่งผลให้ API ที่ต้อง login ต่อจากนั้นพังหมด - แก้ไปด้วยในคราวนี้
+    storeSession(res.token, res.user);
     setUser(res.user);
     return res.user;
   }, []);
+
+  const verifyOtp = useCallback(async (email, otp) => {
+    const res = await AuthApi.verifyOtp(email, otp);
+    return applySession(res);
+  }, [applySession]);
 
   const logout = useCallback(async () => {
     try {
@@ -50,7 +58,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const value = { user, checking, requestOtp, verifyOtp, logout };
+  const value = { user, checking, requestOtp, verifyOtp, logout, applySession };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

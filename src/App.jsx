@@ -4,6 +4,7 @@ import RequireRole from './router/RequireRole.jsx';
 
 import LoginPage from './pages/LoginPage.jsx';
 import ApplyPage from './pages/ApplyPage.jsx';
+import BindEmailPage from './pages/BindEmailPage.jsx';
 
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminOverview from './pages/admin/AdminOverview.jsx';
@@ -21,6 +22,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/bind-email" element={<BindEmailPage />} />
       <Route path="/apply" element={<ApplyPage />} />
 
       <Route

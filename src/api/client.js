@@ -37,15 +37,23 @@ export function clearSession() {
  * เรียก action หนึ่งตัวไปที่ Apps Script backend
  * @param {string} action - ชื่อ action ตรงกับ case ใน Code.gs (เช่น 'requestOtp', 'listVendors')
  * @param {object} payload - ข้อมูลที่ส่งไปพร้อม action นั้น
- * @param {{auth?: boolean}} opts - auth:true จะแนบ sessionToken ที่เก็บไว้ให้อัตโนมัติ
+ * @param {{auth?: boolean}} opts - auth:true จะแนบ session token ที่เก็บไว้ให้อัตโนมัติ
+ *
+ * แก้บั๊กสำคัญ 15ธค69: เดิมส่ง body เป็น { action, ...payload } (ก้อนข้อมูลแบนราบ ไม่มี key "payload")
+ * แต่ Code.gs อ่านด้วย `var payload = body.payload || {}` (คาดว่าข้อมูลอยู่ใต้ key "payload" ที่ซ้อนอยู่)
+ * ผลคือ body.payload ไม่เคยมีจริง จึงกลายเป็น {} เสมอ -> ทุกช่องข้อมูลที่ส่งไป (เบอร์โทร/อีเมล, OTP, token, ฯลฯ)
+ * หายไปหมดในทุก action ตั้งแต่สร้างมา นี่คือสาเหตุจริงของปัญหา "ไม่พบบัญชีผู้ใช้" ที่เจอมาตลอด
+ * (ไม่ใช่ปัญหาข้อมูลเบอร์โทรในชีทอย่างที่สงสัยไว้ก่อนหน้านี้) แก้โดยห่อข้อมูลไว้ใต้ key "payload" ให้ตรงกับฝั่ง Code.gs
  */
 export async function apiCall(action, payload = {}, opts = {}) {
-  const body = { action, ...payload };
+  const innerPayload = { ...payload };
 
   if (opts.auth !== false) {
     const token = getStoredSession();
-    if (token) body.sessionToken = token;
+    if (token) innerPayload.token = token;
   }
+
+  const body = { action, payload: innerPayload };
 
   let res;
   try {
@@ -85,11 +93,17 @@ export class ApiError extends Error {
 }
 
 // ---------- Auth ----------
+// เปลี่ยนจากเบอร์โทรศัพท์เป็นอีเมล (15ธค69) - OTP ส่งเข้าอีเมลเดียวกันนี้เหมือนเดิม
 export const AuthApi = {
-  requestOtp: (phone) => apiCall('requestOtp', { phone }, { auth: false }),
-  verifyOtp: (phone, otp) => apiCall('verifyOtp', { phone, otp }, { auth: false }),
+  requestOtp: (email) => apiCall('requestOtp', { email }, { auth: false }),
+  verifyOtp: (email, otp) => apiCall('verifyOtp', { email, otp }, { auth: false }),
   validateSession: () => apiCall('validateSession', {}),
   logout: () => apiCall('logout', {}),
+  // ร้านค้าเดิมที่ Migrate มาแบบไม่มีอีเมล - ผูกอีเมลครั้งแรกด้วยเบอร์โทร+ชื่อ แล้ว login ให้เลย
+  requestEmailBinding: (phone, fullName, email) =>
+    apiCall('requestEmailBinding', { phone, fullName, email }, { auth: false }),
+  verifyEmailBinding: (bindingId, otp) =>
+    apiCall('verifyEmailBinding', { bindingId, otp }, { auth: false }),
 };
 
 // ---------- Vendor applications (สมัครร้านค้าใหม่) ----------

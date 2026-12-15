@@ -10,9 +10,8 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [step, setStep] = useState('phone'); // 'phone' | 'otp'
-  const [phone, setPhone] = useState('');
-  const [maskedEmail, setMaskedEmail] = useState('');
+  const [step, setStep] = useState('email'); // 'email' | 'otp'
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -31,14 +30,13 @@ export default function LoginPage() {
   async function handleRequestOtp(e) {
     e.preventDefault();
     setError('');
-    if (!phone.trim()) {
-      setError('กรุณากรอกเบอร์โทรศัพท์');
+    if (!email.trim()) {
+      setError('กรุณากรอกอีเมล');
       return;
     }
     setLoading(true);
     try {
-      const res = await requestOtp(phone.trim());
-      setMaskedEmail(res.maskedEmail || '');
+      await requestOtp(email.trim());
       setStep('otp');
       setTimeout(() => otpRefs.current[0]?.focus(), 50);
     } catch (err) {
@@ -72,7 +70,7 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
-      const user = await verifyOtp(phone.trim(), code);
+      const user = await verifyOtp(email.trim(), code);
       const from = location.state?.from;
       if (from) {
         navigate(from, { replace: true });
@@ -92,7 +90,7 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      await requestOtp(phone.trim());
+      await requestOtp(email.trim());
       setSecondsLeft(RESEND_SECONDS);
     } catch (err) {
       setError(err.message || 'ขอรหัส OTP ไม่สำเร็จ');
@@ -105,54 +103,65 @@ export default function LoginPage() {
   const ss = String(secondsLeft % 60).padStart(2, '0');
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center p-8 bg-surface">
-      <div className="w-full max-w-[400px] bg-white rounded-[14px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-10 flex flex-col gap-7">
-        <div className="flex flex-col items-center gap-3.5 text-center">
-          <div className="w-14 h-14 rounded-[14px] bg-teal-700 flex items-center justify-center">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <div className="min-h-screen w-full flex items-center justify-center p-6 bg-surface">
+      <div className="w-full max-w-[480px] bg-white rounded-[18px] shadow-[0_10px_40px_rgba(15,23,23,0.08)] p-9 flex flex-col gap-8">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <div className="w-16 h-16 rounded-[16px] bg-teal-700 flex items-center justify-center">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M11 4H13V11H20V13H13V20H11V13H4V11H11V4Z" fill="#F2F8F6" />
             </svg>
           </div>
           <div>
-            <h1 className="m-0 text-xl font-bold text-ink">ตลาดนัดโรงพยาบาล</h1>
-            <p className="mt-1 text-[13px] text-slate-500">ระบบบริหารจัดการร้านค้า</p>
+            <h1 className="m-0 text-[26px] leading-tight font-bold text-ink">ตลาดนัดโรงพยาบาล</h1>
+            <p className="mt-2 text-lg text-slate-500">ระบบร้านค้า</p>
           </div>
         </div>
 
         <ErrorBanner message={error} />
 
-        {step === 'phone' && (
-          <form onSubmit={handleRequestOtp} className="flex flex-col gap-[18px]">
-            <div className="flex flex-col gap-2">
-              <label htmlFor="phone" className="text-[13px] font-semibold text-slate-700">
-                เบอร์โทรศัพท์
+        {step === 'email' && (
+          <form onSubmit={handleRequestOtp} className="flex flex-col gap-5">
+            <p className="m-0 text-base font-semibold text-teal-700 text-center">ขั้นตอนที่ 1 จาก 2 — กรอกอีเมล</p>
+            <div className="flex flex-col gap-2.5">
+              <label htmlFor="email" className="text-lg font-semibold text-slate-700">
+                อีเมลของร้านค้า
               </label>
               <input
-                id="phone"
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="08X-XXX-XXXX"
-                className="h-12 rounded-xl border-[1.5px] border-slate-200 px-4 text-[15px] text-ink focus:outline-none focus:border-teal-700 focus:ring-[3px] focus:ring-teal-700/15"
+                id="email"
+                type="email"
+                inputMode="email"
+                autoFocus
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="h-20 rounded-2xl border-2 border-slate-200 px-5 text-2xl tracking-wide text-ink text-center focus:outline-none focus:border-teal-700 focus:ring-4 focus:ring-teal-700/15"
               />
             </div>
-            <Button type="submit" disabled={loading} className="h-12 w-full">
-              {loading ? <Spinner /> : 'ขอรหัส OTP'}
+            <Button type="submit" disabled={loading} className="h-16 w-full text-xl">
+              {loading ? <Spinner /> : 'ขอรหัสผ่าน'}
             </Button>
-            <p className="m-0 text-xs text-slate-400 text-center leading-relaxed">
-              รหัสยืนยัน 6 หลักจะถูกส่งไปยังอีเมลที่ผูกไว้กับเบอร์นี้
+            <p className="m-0 text-base text-slate-500 text-center leading-relaxed">
+              ระบบจะส่งรหัสผ่าน 6 หลัก ไปที่อีเมลนี้
             </p>
+            <button
+              type="button"
+              onClick={() => navigate('/bind-email')}
+              className="bg-transparent border-none text-teal-700 text-base font-bold underline"
+            >
+              ร้านค้าเดิมที่ยังไม่มีอีเมลในระบบ? กดเพื่อเพิ่มอีเมลครั้งแรก
+            </button>
           </form>
         )}
 
         {step === 'otp' && (
-          <form onSubmit={handleLogin} className="flex flex-col gap-[18px]">
-            <p className="m-0 text-[13.5px] text-slate-600 leading-relaxed">
-              ส่งรหัส OTP ไปที่ <strong className="text-ink">{maskedEmail || 'อีเมลที่ผูกไว้'}</strong> แล้ว
-              <br />
-              กรุณากรอกรหัส 6 หลักด้านล่าง
+          <form onSubmit={handleLogin} className="flex flex-col gap-5">
+            <p className="m-0 text-base font-semibold text-teal-700 text-center">ขั้นตอนที่ 2 จาก 2 — กรอกรหัสผ่าน</p>
+            <p className="m-0 text-lg text-slate-600 leading-relaxed text-center">
+              ระบบส่งรหัสไปที่อีเมล<br />
+              <strong className="text-ink break-all">{email}</strong> แล้ว<br />
+              กรุณาเปิดอีเมล แล้วกรอกรหัส 6 หลักด้านล่าง
             </p>
-            <div className="flex gap-2 justify-between">
+            <div className="flex gap-2 justify-center">
               {otp.map((digit, idx) => (
                 <input
                   key={idx}
@@ -162,35 +171,41 @@ export default function LoginPage() {
                   onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                   maxLength={1}
                   inputMode="numeric"
-                  className="w-11 h-[52px] text-center text-xl font-bold rounded-[10px] border-[1.5px] border-slate-200 text-ink focus:outline-none focus:border-teal-700 focus:ring-[3px] focus:ring-teal-700/15"
+                  aria-label={`หลักที่ ${idx + 1}`}
+                  className="w-12 h-16 sm:w-14 sm:h-[72px] text-center text-3xl font-bold rounded-2xl border-2 border-slate-200 text-ink focus:outline-none focus:border-teal-700 focus:ring-4 focus:ring-teal-700/15"
                 />
               ))}
             </div>
-            <Button type="submit" disabled={loading} className="h-12 w-full">
+            <Button type="submit" disabled={loading} className="h-16 w-full text-xl">
               {loading ? <Spinner /> : 'เข้าสู่ระบบ'}
             </Button>
-            <div className="flex justify-between items-center">
-              <button
-                type="button"
-                onClick={() => setStep('phone')}
-                className="bg-transparent border-none text-slate-500 text-[13px] p-0"
-              >
-                ← กลับ
-              </button>
+            <div className="flex flex-col items-center gap-3">
               {secondsLeft > 0 ? (
-                <span className="text-[13px] text-slate-400">ขอรหัสใหม่ได้ในอีก {mm}:{ss}</span>
+                <span className="text-base text-slate-500">ขอรหัสใหม่ได้ในอีก {mm}:{ss} นาที</span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="text-[13px] text-teal-700 font-semibold bg-transparent border-none p-0"
+                  className="text-base text-teal-700 font-bold bg-transparent border-none underline"
                 >
-                  ส่งรหัสอีกครั้ง
+                  ส่งรหัสให้ใหม่อีกครั้ง
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setStep('email')}
+                className="bg-transparent border-none text-slate-500 text-base underline"
+              >
+                ← กลับไปแก้อีเมล
+              </button>
             </div>
           </form>
         )}
+
+        <div className="border-t border-slate-100 pt-5 text-center">
+          <p className="m-0 text-base text-slate-400">เข้าใช้งานไม่ได้ หรือไม่แน่ใจขั้นตอนไหน?</p>
+          <p className="m-0.5 mt-1 text-lg font-bold text-teal-700">โทร 02-XXX-XXXX (ฝ่ายทรัพยากรบุคคล)</p>
+        </div>
       </div>
     </div>
   );
