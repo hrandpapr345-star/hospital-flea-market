@@ -109,14 +109,16 @@ export const AuthApi = {
 // ---------- Vendor applications (สมัครร้านค้าใหม่) ----------
 export const ApplicationApi = {
   submit: (data) => apiCall('submitApplication', data, { auth: false }),
-  list: (filters) => apiCall('listApplications', { filters }),
+  // แก้บั๊ก 15ธค69: เดิมห่อเป็น { filters } อีกชั้น แต่ Code.gs อ่าน payload.status ตรงๆ ไม่ใช่ payload.filters.status
+  // ทำให้ตัวกรองสถานะไม่เคยทำงานจริง (เห็นใบสมัครทุกสถานะปนกันหมด)
+  list: (filters) => apiCall('listApplications', filters),
   approve: (applicationId) => apiCall('approveApplication', { applicationId }),
   reject: (applicationId, reason) => apiCall('rejectApplication', { applicationId, reason }),
 };
 
 // ---------- Vendors ----------
 export const VendorApi = {
-  list: (filters) => apiCall('listVendors', { filters }),
+  list: (filters) => apiCall('listVendors', filters),
   getById: (vendorId) => apiCall('getVendorById', { vendorId }),
   updateStatus: (vendorId, status) => apiCall('updateVendorStatus', { vendorId, status }),
 };
@@ -159,7 +161,7 @@ export const PaymentApi = {
     apiCall('uploadSlip', { paymentId, fileData, fileName, mimeType }),
   verifySlip: (paymentId, approve, receiptBookNo, receiptNo, rejectReason) =>
     apiCall('verifySlip', { paymentId, approve, receiptBookNo, receiptNo, rejectReason }),
-  list: (filters) => apiCall('listPayments', { filters }),
+  list: (filters) => apiCall('listPayments', filters),
   checkOverdue: () => apiCall('checkAndForfeitOverduePayments', {}),
 };
 
