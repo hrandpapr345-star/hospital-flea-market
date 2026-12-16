@@ -129,6 +129,8 @@ export const EventApi = {
   getById: (eventId) => apiCall('getEventById', { eventId }),
   setRequestWindow: (eventId, openDate, closeDate) =>
     apiCall('setRequestWindow', { eventId, openDate, closeDate }),
+  create: (fields) => apiCall('createEvent', fields),
+  update: (eventId, fields) => apiCall('updateEventDetails', { eventId, ...fields }),
 };
 
 export const RequestApi = {
@@ -140,6 +142,7 @@ export const RequestApi = {
 
 export const AllocationApi = {
   listAvailableStalls: (eventId, zoneType) => apiCall('listAvailableStalls', { eventId, zoneType }),
+  stallMap: (eventId, zoneType) => apiCall('listStallMap', { eventId, zoneType }),
   approveAndAssign: (requestId, stallNumberId) =>
     apiCall('approveRequestAndAssignStall', { requestId, stallNumberId }),
   autoAssign: (requestId) => apiCall('autoAssignStall', { requestId }),

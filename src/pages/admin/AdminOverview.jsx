@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/PageHeader.jsx';
 import { StatCard, ErrorBanner, Spinner } from '../../components/ui.jsx';
 import { VendorApi, ApplicationApi, EventApi, ViolationApi } from '../../api/client.js';
+import { Store, ClipboardList, ShieldAlert, CalendarCheck } from 'lucide-react';
 
 export default function AdminOverview() {
   const [loading, setLoading] = useState(true);
@@ -51,24 +52,27 @@ export default function AdminOverview() {
         ) : (
           <>
             <div className="grid grid-cols-4 gap-4">
-              <StatCard label="ร้านค้าทั้งหมด" value={stats.totalVendors.toLocaleString()} />
+              <StatCard label="ร้านค้าทั้งหมด" value={stats.totalVendors.toLocaleString()} icon={Store} />
               <StatCard
                 label="รอการอนุมัติ"
                 value={stats.pendingApplications}
                 delta="ใบสมัครใหม่ที่ยังไม่พิจารณา"
                 deltaTone="warning"
+                icon={ClipboardList}
               />
               <StatCard
                 label="ถูกระงับสิทธิ์"
                 value={stats.activeSuspensions}
                 delta="จากการพิจารณาโทษ"
                 deltaTone="danger"
+                icon={ShieldAlert}
               />
               <StatCard
                 label="งวดที่เปิดรับคำขอ"
                 value={stats.openEvent ? `${stats.openEvent.Month}/${stats.openEvent.Year}` : '-'}
-                delta={stats.openEvent ? 'เปิดรับคำขอเข้าร่วมงานอยู่' : 'ยังไม่มีงวดเปิดรับ'}
-                deltaTone="success"
+                delta={stats.openEvent ? 'เปิดรับคำขอเข้าร่วมงานอยู่' : 'ยังไม่มีงวดเปิดรับ — ไปที่เมนู "งวดตลาดนัด"'}
+                deltaTone={stats.openEvent ? 'success' : 'warning'}
+                icon={CalendarCheck}
               />
             </div>
           </>

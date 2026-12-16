@@ -9,6 +9,7 @@ import BindEmailPage from './pages/BindEmailPage.jsx';
 import AdminLayout from './pages/admin/AdminLayout.jsx';
 import AdminOverview from './pages/admin/AdminOverview.jsx';
 import AdminApplications from './pages/admin/AdminApplications.jsx';
+import AdminEvents from './pages/admin/AdminEvents.jsx';
 import AdminRequests from './pages/admin/AdminRequests.jsx';
 import AdminAllocations from './pages/admin/AdminAllocations.jsx';
 import AdminPayments from './pages/admin/AdminPayments.jsx';
@@ -35,6 +36,7 @@ export default function App() {
       >
         <Route index element={<AdminOverview />} />
         <Route path="applications" element={<AdminApplications />} />
+        <Route path="events" element={<AdminEvents />} />
         <Route path="requests" element={<AdminRequests />} />
         <Route path="allocations" element={<AdminAllocations />} />
         <Route path="payments" element={<AdminPayments />} />
