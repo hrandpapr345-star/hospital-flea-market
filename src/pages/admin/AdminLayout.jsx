@@ -67,10 +67,10 @@ export default function AdminLayout() {
         </nav>
         <div className="px-3 pt-4 mx-3 border-t border-panelBorder flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#2D4A44] to-[#1B3330] text-surface text-xs font-bold flex items-center justify-center shrink-0">
-            {(user?.fullName || 'HR').slice(0, 2)}
+            {(user?.fullName || 'กต').slice(0, 2)}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[12.5px] text-slate-300 truncate font-medium">{user?.fullName || 'ฝ่ายทรัพยากรบุคคล'}</div>
+            <div className="text-[12.5px] text-slate-300 truncate font-medium">{user?.fullName || 'คณะกรรมการตลาดนัด'}</div>
           </div>
           <button
             onClick={logout}

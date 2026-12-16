@@ -84,7 +84,7 @@ export default function StallMap({ zoneType, stalls, onStallClick }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 justify-center text-xs text-slate-500 pt-1">
+      <div className="flex items-center gap-4 justify-center text-xs text-slate-500 pt-1 pb-1">
         <span className="flex items-center gap-1.5">
           <span className="w-3.5 h-3.5 rounded bg-teal-700 inline-block" /> มีร้านลงแล้ว
         </span>

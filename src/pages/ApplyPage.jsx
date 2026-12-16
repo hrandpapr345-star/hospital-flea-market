@@ -57,7 +57,8 @@ export default function ApplyPage() {
           <div className="w-16 h-16 rounded-full bg-teal-50 text-teal-700 flex items-center justify-center text-3xl">✓</div>
           <h1 className="m-0 text-2xl font-bold text-ink">ส่งใบสมัครเรียบร้อยแล้ว</h1>
           <p className="m-0 text-lg text-slate-500 leading-relaxed">
-            ฝ่ายทรัพยากรบุคคลจะตรวจสอบใบสมัครของท่าน และติดต่อกลับทางเบอร์โทรหรืออีเมลที่แจ้งไว้
+            คณะกรรมการตลาดนัดโรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา จะตรวจสอบใบสมัครของท่าน
+            และติดต่อกลับทางเบอร์โทรหรืออีเมลที่แจ้งไว้
           </p>
           <Link to="/login" className="text-teal-700 text-lg font-bold underline">
             ไปหน้าเข้าสู่ระบบ

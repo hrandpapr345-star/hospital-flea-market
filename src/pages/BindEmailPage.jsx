@@ -231,7 +231,12 @@ export default function BindEmailPage() {
             มีอีเมลในระบบอยู่แล้ว? เข้าสู่ระบบตามปกติ
           </button>
           <p className="m-0 text-base text-slate-400">เข้าใช้งานไม่ได้ หรือไม่แน่ใจขั้นตอนไหน?</p>
-          <p className="m-0.5 mt-1 text-lg font-bold text-teal-700">โทร 02-XXX-XXXX (ฝ่ายทรัพยากรบุคคล)</p>
+          <a href="tel:038320200,23400" className="block m-0.5 mt-1 text-lg font-bold text-teal-700">
+            โทร 0 3832 0200 ต่อ 23400, 23417, 23472, 23455
+          </a>
+          <p className="m-0 mt-1 text-sm text-slate-400">
+            คณะกรรมการตลาดนัดโรงพยาบาลสมเด็จพระบรมราชเทวี ณ ศรีราชา
+          </p>
         </div>
       </div>
     </div>

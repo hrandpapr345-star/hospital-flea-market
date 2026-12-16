@@ -1,9 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import PageHeader from '../../components/PageHeader.jsx';
 import { Card, Badge, Button, ErrorBanner, Spinner, Modal, Input, Select } from '../../components/ui.jsx';
 import StallMap from '../../components/StallMap.jsx';
 import { EventApi, AllocationApi, RequestApi } from '../../api/client.js';
-import { UtensilsCrossed, Shirt } from 'lucide-react';
+import { UtensilsCrossed, Shirt, ImageDown } from 'lucide-react';
+
+const ZONE_LABEL_TH = { Food: 'โซนอาหาร', Goods: 'โซนของใช้' };
 
 const ZONE_TO_CATEGORY = { Food: 'CAT-FOOD', Goods: 'CAT-GOODS' };
 
@@ -20,6 +22,8 @@ export default function AdminAllocations() {
   const [pickStall, setPickStall] = useState(null); // ล็อคว่างที่กำลังจะจัดร้านลง
   const [replaceVendorId, setReplaceVendorId] = useState('');
   const [infoStall, setInfoStall] = useState(null); // ล็อคที่มีร้านอยู่แล้ว กดดูรายละเอียด
+  const [exporting, setExporting] = useState(false);
+  const mapCaptureRef = useRef(null);
 
   useEffect(() => {
     EventApi.list(false)
@@ -112,6 +116,29 @@ export default function AdminAllocations() {
   }
 
   const occupiedCount = stalls.filter((s) => s.Occupied).length;
+  const selectedEvent = events.find((ev) => ev.EventID === eventId);
+
+  async function handleExportImage() {
+    if (!mapCaptureRef.current) return;
+    setExporting(true);
+    setError('');
+    try {
+      const { default: html2canvas } = await import('html2canvas');
+      const canvas = await html2canvas(mapCaptureRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+      });
+      const link = document.createElement('a');
+      const periodLabel = selectedEvent ? `${selectedEvent.Month}${selectedEvent.Year}` : '';
+      link.download = `ผังล็อค_${ZONE_LABEL_TH[zoneType]}_งวด${periodLabel}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    } catch (err) {
+      setError('บันทึกรูปผังล็อคไม่สำเร็จ ลองใหม่อีกครั้ง');
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <>
@@ -153,6 +180,14 @@ export default function AdminAllocations() {
           <div className="ml-auto text-xs text-slate-400">
             มีร้านลงแล้ว {occupiedCount} / {stalls.length} ล็อค · คำขอรออยู่ {pendingRequests.length} รายการ
           </div>
+          <Button
+            variant="outline"
+            icon={ImageDown}
+            onClick={handleExportImage}
+            disabled={exporting || loading || stalls.length === 0}
+          >
+            {exporting ? <Spinner className="w-4 h-4" /> : 'บันทึกรูปผังล็อค'}
+          </Button>
         </div>
 
         {loading ? (
@@ -161,7 +196,19 @@ export default function AdminAllocations() {
           </div>
         ) : (
           <Card className="p-6">
-            <StallMap zoneType={zoneType} stalls={stalls} onStallClick={handleStallClick} />
+            {/* div (ไม่ใช่ Card) เพราะ html2canvas ต้องการ ref ของ DOM node ตรงๆ และอยากให้พื้นหลังรูปที่เซฟออกไปเป็นสีขาวล้วน */}
+            <div ref={mapCaptureRef} className="bg-white">
+              <div className="mb-5 text-center">
+                <div className="text-base font-bold text-ink">
+                  ผังจัดล็อคตลาดนัด {selectedEvent ? `งวด ${selectedEvent.Month}/${selectedEvent.Year}` : ''}
+                </div>
+                <div className="text-xs text-slate-400 mt-0.5">
+                  {ZONE_LABEL_TH[zoneType]} · ข้อมูล ณ วันที่{' '}
+                  {new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </div>
+              </div>
+              <StallMap zoneType={zoneType} stalls={stalls} onStallClick={handleStallClick} />
+            </div>
           </Card>
         )}
       </div>

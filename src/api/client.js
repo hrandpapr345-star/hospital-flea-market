@@ -136,7 +136,7 @@ export const EventApi = {
 export const RequestApi = {
   submit: (eventId, category, lotsRequested, notes) =>
     apiCall('submitMarketRequest', { eventId, category, lotsRequested, notes }),
-  list: (eventId, status) => apiCall('listRequests', { eventId, status }),
+  list: (eventId, status, vendorId) => apiCall('listRequests', { eventId, status, vendorId }),
   reject: (requestId, reason) => apiCall('rejectRequest', { requestId, reason }),
 };
 
